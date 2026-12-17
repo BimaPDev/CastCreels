@@ -24,7 +24,7 @@ export default function FishEasterEgg() {
         top: `${y - 52}px`,
         zIndex: "60",
         pointerEvents: "none",
-        font: "700 28px 'Pixelify Sans', monospace",
+        font: "700 28px ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace",
         color: "#f6a37c",
         textShadow: "2px 2px 0 #1b1a17",
       });

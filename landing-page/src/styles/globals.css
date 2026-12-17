@@ -77,7 +77,7 @@
 
   /*
    * Named text styles. Display is Shrikhand (one weight, a 70s surf-shop face;
-   * never synthesise bold on it); everything else is Fredoka; data and game UI are Pixelify Sans.
+   * never synthesise bold on it); everything else is Fredoka; data and game UI are SF Mono (JetBrains Mono off Apple devices).
    */
   .display-1 { @apply font-display font-normal; font-size: clamp(3.25rem, 7vw, 6.25rem); line-height: 1; letter-spacing: -0.01em; }
   .heading-1 { @apply font-display font-normal; font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1.04; }

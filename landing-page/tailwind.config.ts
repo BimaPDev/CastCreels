@@ -48,8 +48,8 @@ const config: Config = {
       fontFamily: {
         display: ['Shrikhand', 'Georgia', 'serif'],
         sans: ['Fredoka', 'ui-rounded', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-        // 8-bit HUD face for numbers, labels and game UI.
-        mono: ['"Pixelify Sans"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        // HUD face for numbers, labels and game UI: SF Mono on Apple devices, JetBrains Mono elsewhere.
+        mono: ['ui-monospace', 'SFMono-Regular', '"SF Mono"', '"JetBrains Mono"', 'Menlo', 'Consolas', 'monospace'],
       },
       transitionTimingFunction: {
         DEFAULT: 'cubic-bezier(0.22, 1, 0.36, 1)',
