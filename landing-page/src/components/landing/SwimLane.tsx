@@ -19,7 +19,7 @@ const SCHOOL: Swimmer[] = [
   { slug: "bluegill", top: 34, at: 8, size: 52, dur: 62, far: true },
   { slug: "rainbow-trout", top: 64, at: 70, size: 60, dur: 66, far: true, left: true },
 
-  { slug: "red-drum", top: 22, at: 18, size: 136, dur: 30 },
+  { slug: "brook-trout", top: 22, at: 18, size: 136, dur: 30 },
   { slug: "bluefin-tuna", top: 56, at: 60, size: 160, dur: 26, left: true },
   { slug: "sailfish", top: 40, at: 2, size: 176, dur: 22 },
 ];
@@ -117,8 +117,8 @@ function Track({ f, i }: { f: Swimmer; i: number }) {
   return (
     <div
       className={cn("sprite-lane absolute inset-x-0", f.left && "sprite-lane-left", f.far && "opacity-50 [filter:saturate(0.6)_brightness(0.85)]")}
-      // The hero's red drum dives in and becomes this swimmer (see FishLeap).
-      data-leap={f.slug === "red-drum" ? "swimmer" : undefined}
+      // The hero's brook trout dives in and becomes this swimmer (see FishLeap).
+      data-leap={f.slug === "brook-trout" ? "swimmer" : undefined}
       data-at={f.at}
       data-size={f.size}
       style={{ top: `${f.top}%`, ["--dur" as string]: `${f.dur}s`, ["--delay" as string]: `${-((i * 9.7) % f.dur)}s` }}

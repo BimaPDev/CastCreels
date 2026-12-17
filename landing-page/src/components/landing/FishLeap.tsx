@@ -1,21 +1,27 @@
 import { useEffect, useRef } from "react";
 import { Sprite } from "./Species";
+import { PHONE_FISH_EVENT } from "./SnapShare";
 
 /**
- * The hero's red drum leaps off the catch card and dives into the HookBook water.
+ * The hero's brook trout, carried down the page by the scroll in two jumps.
  *
- * Its flight is tied to scroll, in three parts: it leaps off the card and out through the
- * top of the screen, stays hidden while the section in between (SnapShare) scrolls by, and
- * once the Sessions section ([data-leap="drop"]) is on screen it falls back in from above,
- * growing to school size, nose-down. It splashes through the surface
- * (8-bit splash) and hands off to the lane's own red drum, which swims on from the
- * exact spot it landed. Scrolling back up reverses the jump onto the card.
+ *  1. Card → phone. It arcs off the catch card and lands in the SnapShare phone's camera,
+ *     exactly where the photo's fish sits. The phone was showing empty water ("Waiting for
+ *     a fish"); once the trout lands it locks focus and takes the shot (PHONE_FISH_EVENT).
+ *  2. Phone → water. As the phone scrolls away the trout leaps out of it, nose up and off the
+ *     top of the screen, waits out of sight while the Tanks section ([data-leap="drop"])
+ *     scrolls in, then falls into the HookBook water with an 8-bit splash and hands off to
+ *     the lane's own brook trout, which swims on from where it landed.
  *
- * Positions are in document coordinates, so the browser scrolls the fish natively and
- * only the flight progress changes per frame (eased toward the scroll for a gliding feel).
- * Runs for everyone, Reduce Motion included (a product decision).
+ * Scrolling back up plays it all in reverse. Positions are in document coordinates, so the
+ * browser scrolls the fish natively and only the flight progress changes per frame (eased
+ * toward the scroll for a gliding feel). Runs for everyone, Reduce Motion included.
  */
-const LANE_W = 136; // the lane red drum's width (SwimLane SCHOOL)
+const LANE_W = 136; // the lane brook trout's width (SwimLane SCHOOL)
+// Where the photo's fish sits in the phone screen (SnapShare Photo): centre, width, tilt.
+const PHONE_FISH = { y: 0.46, w: 1.12, rot: -6 };
+
+const tell = (inPhone: boolean) => window.dispatchEvent(new CustomEvent(PHONE_FISH_EVENT, { detail: inPhone }));
 
 export default function FishLeap() {
   const fishRef = useRef<HTMLDivElement>(null);
@@ -25,47 +31,69 @@ export default function FishLeap() {
     const fish = fishRef.current;
     const splash = splashRef.current;
     const from = document.querySelector<HTMLElement>('[data-leap="from"]');
+    const phone = document.querySelector<HTMLElement>('[data-leap="phone"]');
     const lane = document.querySelector<HTMLElement>('[data-leap="lane"]');
     const swimmer = document.querySelector<HTMLElement>('[data-leap="swimmer"]');
+    const drop = document.querySelector<HTMLElement>('[data-leap="drop"]');
     const root = fish?.offsetParent as HTMLElement | null;
-    if (!fish || !splash || !from || !lane || !swimmer || !root) return;
+    if (!fish || !splash || !from || !phone || !lane || !swimmer || !root) {
+      tell(true); // no leap: let the phone play on its own
+      return;
+    }
 
     const at = Number(swimmer.dataset.at ?? 18) / 100;
-    const drop = document.querySelector<HTMLElement>('[data-leap="drop"]');
-    // Scroll positions (px): the leap carries the fish off the top of the screen by sA; it stays
-    // hidden up there (screen height hy) until the drop section scrolls in at sB, then falls
-    // back in from above and lands in the water at s1.
-    const m = { sx: 0, sy: 0, w0: 1, ex: 0, ey: 0, surface: 0, laneW: 1, landX: 0, jump: 160, rt: 0, hx: 0, hy: 0, sA: 1, sB: 1, s1: 1 };
+    // Positions (px, relative to root) and scroll marks (px). In order:
+    //   0 ── sP: card → phone   sP ── sQ: in the phone   sQ ── sA: out of the phone, off screen
+    //   sA ── sB: hidden above the screen   sB ── s1: falls into the lane
+    const m = {
+      rt: 0, w0: 1, sx: 0, sy: 0,
+      px: 0, py: 0, pw: 1,
+      ex: 0, ey: 0, surface: 0, laneW: 1, landX: 0,
+      hx: 0, hy: 0, jump: 200,
+      sP: 1, sQ: 2, sA: 3, sB: 4, s1: 5,
+    };
 
     const measure = () => {
       const rr = root.getBoundingClientRect();
       const fr = from.getBoundingClientRect();
+      const pr = phone.getBoundingClientRect();
       const lr = lane.getBoundingClientRect();
       const vh = window.innerHeight;
-      m.rt = rr.top + window.scrollY; // root's top in page coordinates
+      const sy = window.scrollY;
+      m.rt = rr.top + sy;
       m.w0 = fr.width;
       m.sx = fr.left + fr.width / 2 - rr.left;
       m.sy = fr.top + fr.height / 2 - rr.top;
+
+      m.pw = pr.width * PHONE_FISH.w;
+      m.px = pr.left + pr.width / 2 - rr.left;
+      m.py = pr.top + pr.height * PHONE_FISH.y - rr.top;
+
       m.laneW = lr.width;
-      // Land a little right of where the fish starts, so it leaps forward (it faces right).
-      m.landX = Math.min(Math.max(m.sx - (lr.left - rr.left) + lr.width * 0.06, lr.width * 0.15), lr.width * 0.85);
+      // Land a little right of the phone, so it dives forward (it faces right).
+      m.landX = Math.min(Math.max(m.px - (lr.left - rr.left) + lr.width * 0.06, lr.width * 0.15), lr.width * 0.85);
       m.ex = lr.left - rr.left + m.landX;
       m.ey = lr.top - rr.top + lr.height * 0.22 + LANE_W / 4; // the swimmer's row, centred
       m.surface = lr.top - rr.top + 14;
-      m.jump = Math.min(280, vh * 0.3);
-      m.hx = m.sx + (m.ex - m.sx) * 0.35;
-      m.hy = -(m.w0 * 0.6 + 60); // just above the top of the screen, out of sight
-      m.s1 = Math.max(240, m.ey + m.rt - vh * 0.65); // lands while the water is still low on screen
-      // The drop starts once the drop section's top is a quarter of the way up the screen.
-      const dropTop = drop ? drop.getBoundingClientRect().top + window.scrollY : 0;
-      m.sB = Math.min(Math.max(0, dropTop - vh * 0.75), m.s1 - 200);
-      m.sA = Math.max(1, Math.min(vh * 0.45, m.sB * 0.8));
+
+      m.jump = Math.min(260, vh * 0.28);
+      m.hx = m.px + (m.ex - m.px) * 0.35;
+      m.hy = -(m.pw * 0.6 + 60); // just above the top of the screen, out of sight
+
+      const phoneMid = pr.top + pr.height / 2 + sy;
+      // Lands in the phone when the phone is centred on screen, leaves as it nears the top.
+      m.sP = Math.max(160, phoneMid - vh * 0.5);
+      m.sQ = Math.max(m.sP + 160, phoneMid - vh * 0.15);
+      m.sA = m.sQ + vh * 0.3;
+      m.s1 = Math.max(m.sA + 260, m.ey + m.rt - vh * 0.65); // lands while the water is low on screen
+      const dropTop = drop ? drop.getBoundingClientRect().top + sy : m.sA;
+      m.sB = Math.min(Math.max(m.sA + 1, dropTop - vh * 0.75), m.s1 - 200);
       fish.style.width = `${m.w0}px`;
     };
 
     const show = (el: HTMLElement, on: boolean) => (el.style.visibility = on ? "visible" : "hidden");
 
-    // Put the lane's red drum exactly where the leaper landed, then let it swim on.
+    // Put the lane's brook trout exactly where the leaper landed, then let it swim on.
     const handOff = () => {
       const anim = swimmer.getAnimations()[0];
       if (anim) {
@@ -93,71 +121,75 @@ export default function FishLeap() {
 
     let p = 0; // eased scroll position, px
     let landed = false;
+    let inPhone: boolean | null = null;
     let below = false; // fish centre under the surface
     let frame = 0;
 
     const target = () => Math.min(m.s1, Math.max(0, window.scrollY));
     const smooth = (t: number) => t * t * (3 - 2 * t);
     const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+    // Where the fish waits out of sight: fixed just above the screen, moving down the page with the scroll.
+    const glideY = (s: number) => s + m.hy - m.rt;
 
     const render = () => {
-      const e = p / m.s1;
-      const hidden = p >= m.sA && p < m.sB; // off screen between the leap and the drop
-      if (e <= 0.001) {
-        show(fish, false);
-        show(from, true);
-      } else if (e >= 0.995 || hidden) {
-        show(fish, false);
-        show(from, false);
-      } else {
-        show(fish, true);
-        show(from, false);
-      }
+      const atCard = p <= 0.5;
+      const nowInPhone = p >= m.sP && p < m.sQ;
+      const hidden = p >= m.sA && p < m.sB;
+      const done = p >= m.s1 - 0.5;
 
-      if (e >= 0.995 && !landed) {
+      show(from, atCard);
+      show(fish, !atCard && !nowInPhone && !hidden && !done);
+
+      if (nowInPhone !== inPhone) {
+        inPhone = nowInPhone;
+        tell(nowInPhone);
+      }
+      if (done && !landed) {
         landed = true;
         handOff();
-      } else if (e < 0.995 && landed) {
+      } else if (!done && landed) {
         landed = false;
         show(swimmer, false);
       }
+      if (atCard || nowInPhone || hidden || done) return;
 
-      if (e > 0.001 && e < 0.995) {
-        const big = LANE_W / m.w0;
-        const mid = 1 + (big - 1) * 0.4; // size while gliding
-        // Where the fish waits out of sight: fixed just above the screen, moving down the page with the scroll.
-        const glideY = (s: number) => s + m.hy - m.rt;
-        let x: number, y: number, rot: number, scale: number, falling = 0;
-        if (p < m.sA) {
-          // Leap: off the card nose up and out through the top of the screen.
-          const t = p / m.sA;
-          const k = smooth(t);
-          x = m.sx + (m.hx - m.sx) * k;
-          y = m.sy + (glideY(m.sA) - m.sy) * k;
-          rot = -30 - 15 * k;
-          scale = 1 + (mid - 1) * k;
-        } else if (p < m.sB) {
-          // Out of sight above the screen while the section before the drop scrolls by.
-          x = m.hx;
-          y = glideY(p);
-          rot = 0;
-          scale = mid;
-        } else {
-          // Drop: once the drop section is on screen, fall back in from above, nose-down, into the water.
-          const t = clamp01((p - m.sB) / (m.s1 - m.sB));
-          falling = t;
-          const k = smooth(t);
-          x = m.hx + (m.ex - m.hx) * k;
-          y = glideY(m.sB) + (m.ey - glideY(m.sB)) * t * (0.35 + 0.65 * t); // gravity, but it clears the top edge sooner
-          rot = 30 + 25 * k;
-          scale = mid + (big - mid) * k;
-        }
-        fish.style.transform = `translate3d(${x - m.w0 / 2}px, ${y - m.w0 / 4}px, 0) rotate(${rot}deg) scale(${scale})`;
-        // Splash once each time it breaks the surface on the way down.
-        const isBelow = y > m.surface;
-        if (isBelow && !below && falling > 0.5) playSplash(x);
-        below = isBelow;
+      const big = LANE_W / m.w0;
+      const inP = m.pw / m.w0;
+      const mid = (inP + big) / 2;
+      let x: number, y: number, rot: number, scale: number, falling = 0;
+
+      if (p < m.sP) {
+        // 1. Card → phone: a hop up and over, dropping into the camera frame.
+        const t = clamp01(p / m.sP);
+        const k = smooth(t);
+        x = lerp(m.sx, m.px, k);
+        y = lerp(m.sy, m.py, k) - m.jump * Math.sin(Math.PI * Math.min(1, t / 0.9));
+        rot = -30 * (1 - t) + 34 * Math.sin(Math.PI * t) + PHONE_FISH.rot * t;
+        scale = lerp(1, inP, k);
+      } else if (p < m.sA) {
+        // 2a. Out of the phone, nose up and off the top of the screen.
+        const t = clamp01((p - m.sQ) / (m.sA - m.sQ));
+        const k = smooth(t);
+        x = lerp(m.px, m.hx, k);
+        y = lerp(m.py, glideY(m.sA), t * t);
+        rot = lerp(PHONE_FISH.rot, -45, k);
+        scale = lerp(inP, mid, k);
+      } else {
+        // 2b. Back in from above, nose-down, into the water.
+        const t = clamp01((p - m.sB) / (m.s1 - m.sB));
+        falling = t;
+        const k = smooth(t);
+        x = lerp(m.hx, m.ex, k);
+        y = glideY(m.sB) + (m.ey - glideY(m.sB)) * t * (0.35 + 0.65 * t); // gravity, but it clears the top edge sooner
+        rot = 30 + 25 * k;
+        scale = lerp(mid, big, k);
       }
+      fish.style.transform = `translate3d(${x - m.w0 / 2}px, ${y - m.w0 / 4}px, 0) rotate(${rot}deg) scale(${scale})`;
+      // Splash once each time it breaks the surface on the way down.
+      const isBelow = y > m.surface;
+      if (isBelow && !below && falling > 0.5) playSplash(x);
+      below = isBelow;
     };
 
     const tick = () => {
@@ -165,7 +197,7 @@ export default function FishLeap() {
       p += (goal - p) * 0.18;
       if (Math.abs(goal - p) < 0.5) p = goal;
       render();
-      frame = Math.abs(goal - p) > 0 ? requestAnimationFrame(tick) : 0;
+      frame = goal !== p ? requestAnimationFrame(tick) : 0;
     };
     const kick = () => {
       if (!frame) frame = requestAnimationFrame(tick);
@@ -178,9 +210,9 @@ export default function FishLeap() {
     measure();
     // Start where the page already is: no flight on a reload halfway down.
     p = target();
-    if (p / m.s1 < 0.995) show(swimmer, false);
+    if (p < m.s1 - 0.5) show(swimmer, false);
     render();
-    if (p / m.s1 >= 0.995) handOff();
+    if (p >= m.s1 - 0.5) handOff();
 
     window.addEventListener("scroll", kick, { passive: true });
     window.addEventListener("resize", onResize);
@@ -204,7 +236,7 @@ export default function FishLeap() {
         style={{ visibility: "hidden" }}
         aria-hidden="true"
       >
-        <Sprite slug="red-drum" play="always" className="w-full drop-shadow-[0_10px_0_rgba(34,34,31,0.18)]" />
+        <Sprite slug="brook-trout" play="always" className="w-full drop-shadow-[0_10px_0_rgba(34,34,31,0.18)]" />
       </div>
       <div
         ref={splashRef}

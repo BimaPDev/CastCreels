@@ -1,10 +1,15 @@
 import { useEffect } from "react";
 
+/** Fired after every 5 to 8 fish taps: the sunset angler rows out (see GetTheApp / Angler). */
+export const GO_FISHING_EVENT = "castcreel:go-fishing";
+const nextGoal = () => 5 + Math.floor(Math.random() * 4); // 5, 6, 7 or 8
+
 /**
  * Easter egg: tap or click a swimming fish (anything marked data-fish) and it startles.
  * A pixel "!" pops over it, bubbles burst where you tapped, and it darts off-screen the
  * way it faces with its fins going fast. A few seconds later it fades back into its lane.
  * One listener on the document covers every fish on every page.
+ * Startle enough of them (5 to 8, picked at random each time) and an angler goes out fishing.
  */
 export default function FishEasterEgg() {
   useEffect(() => {
@@ -64,11 +69,21 @@ export default function FishEasterEgg() {
       }
     };
 
+    let taps = 0;
+    let goal = nextGoal();
+
     const onDown = (e: PointerEvent) => {
       const fish = (e.target as Element | null)?.closest<HTMLElement>("[data-fish]");
       if (!fish || fish.dataset.fleeing) return;
       fish.dataset.fleeing = "1";
       burst(e.clientX, e.clientY);
+
+      taps += 1;
+      if (taps >= goal) {
+        taps = 0;
+        goal = nextGoal();
+        window.dispatchEvent(new CustomEvent(GO_FISHING_EVENT));
+      }
 
       const dir = fish.dataset.dir === "left" ? -1 : 1;
       const sprite = fish.querySelector<HTMLElement>(".sprite");

@@ -1,19 +1,44 @@
 import { useEffect, useRef } from "react";
-import { CloudSun, Drop, Moon, Waves, Wind, type Icon } from "@phosphor-icons/react";
-import { Sprite, TierChip } from "./Species";
-
-const conditions: { icon: Icon; text: string }[] = [
-  { icon: CloudSun, text: "Partly cloudy 78°F" },
-  { icon: Wind, text: "SW 8 mph" },
-  { icon: Drop, text: "Water 71°F" },
-  { icon: Waves, text: "Tide incoming" },
-  { icon: Moon, text: "Waxing crescent" },
-];
+import { cn } from "@/lib/cn";
+import { PixelPanel } from "../Pixel";
+import { Sprite, swatch } from "./Species";
 
 /**
- * The hero's subject: one catch record, set in the app's own dark card, with
- * the species illustration breaking out of the top edge like a sticker.
+ * 8-bit icons, one string per row ("#" = a lit pixel), drawn on the pixel grid in currentColor.
  */
+const ICONS = {
+  cloud: ["...###...", "..#...##.", ".##.....#", "#.......#", "#.......#", ".#######."],
+  wind: ["......#..", ".......#.", "#######..", ".........", "#########", ".........", "#####....", ".....#..."],
+  drop: ["...#...", "...#...", "..#.#..", "..#.#..", ".#...#.", "#.....#", "#.#...#", ".#...#.", "..###.."],
+  gauge: ["..#####..", ".#.....#.", "#...#...#", "#...#...#", "#....#..#", ".#.....#.", "..#####.."],
+  moon: ["..####..", ".##.....", "##......", "##......", "##......", "##......", ".##.....", "..####.."],
+  pin: [".#####.", "#.....#", "#..#..#", "#.....#", ".#...#.", "..#.#..", "...#..."],
+} as const;
+
+function PxIcon({ name, className }: { name: keyof typeof ICONS; className?: string }) {
+  const rows = ICONS[name];
+  const w = Math.max(...rows.map((r) => r.length));
+  return (
+    <svg viewBox={`0 0 ${w} ${rows.length}`} className={cn("shrink-0", className)} shapeRendering="crispEdges" aria-hidden="true">
+      {rows.flatMap((r, y) =>
+        [...r].map((c, x) => (c === "#" ? <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill="currentColor" /> : null)),
+      )}
+    </svg>
+  );
+}
+
+// A morning on Centennial Lake, in the shape of the app's conditions block.
+const conditions: { icon: keyof typeof ICONS; label: string; value: string }[] = [
+  { icon: "cloud", label: "Sky", value: "Overcast 58°F" },
+  { icon: "wind", label: "Wind", value: "NW 4 mph" },
+  { icon: "drop", label: "Water", value: "52°F" },
+  { icon: "gauge", label: "Pressure", value: "Falling" },
+  { icon: "moon", label: "Moon", value: "Waning gibbous" },
+];
+
+/** A recessed slot, like an item box in a game. */
+const slot = "bg-black/25 shadow-[inset_3px_3px_0_rgba(0,0,0,0.3)]";
+
 /**
  * Tilt toward the cursor, with light moving across the card as it turns.
  * Fine pointers only, eased per frame, transform and opacity only.
@@ -66,54 +91,101 @@ function useTilt() {
 }
 
 /**
- * The hero's subject: one catch record, set in the app's own dark card, with
- * the species illustration breaking out of the top edge like a sticker.
+ * The hero's subject: one catch record in an 8-bit game window, with the brook trout
+ * sprite breaking out of the top edge. It leaps from here into the HookBook water (FishLeap).
  */
 export default function CatchCard() {
   const { stage, card, sheen } = useTilt();
   return (
-    <figure ref={stage} className="relative mx-auto w-full max-w-[480px] pt-20 sm:pt-24" aria-label="Example catch record in the CastCreel app">
+    <figure ref={stage} className="relative mx-auto w-full max-w-[480px] pt-16 sm:pt-20" aria-label="Example catch record in the CastCreel app">
       <div ref={card} className="relative [transform-style:preserve-3d]">
-        <div data-leap="from" className="pointer-events-none absolute inset-x-[-6%] -top-20 z-10 animate-land sm:-top-24" style={{ animationDelay: "520ms" }}>
+        <div data-leap="from" className="pointer-events-none absolute inset-x-[-4%] -top-16 z-10 animate-land sm:-top-20" style={{ animationDelay: "520ms" }}>
           <Sprite
-            slug="red-drum"
-            label="Pixel sprite of a red drum swimming"
+            slug="brook-trout"
+            label="Pixel sprite of a brook trout swimming"
             play="always"
-            className="w-full drop-shadow-[0_14px_0_rgba(34,34,31,0.22)]"
+            className="w-full drop-shadow-[0_12px_0_rgba(0,0,0,0.28)]"
           />
         </div>
 
-        <div className="relative overflow-hidden rounded-[2rem] bg-night px-6 pb-6 pt-28 text-cream shadow-raised sm:px-8 sm:pb-8 sm:pt-36">
-          <div className="night-grain pointer-events-none absolute inset-0" aria-hidden="true" />
-          <div
-            ref={sheen}
-            className="pointer-events-none absolute -inset-1/4 bg-[radial-gradient(closest-side,rgba(234,228,215,0.10),transparent)] opacity-0"
-            aria-hidden="true"
-          />
-          <div className="relative">          <div className="flex items-baseline justify-between gap-4">
-            <p className="caption-4 text-amber-light">AI says</p>
-            <p className="data text-amber-light">97% match</p>
-          </div>
-          <p className="heading-3 mt-1 text-cream">Red drum</p>
-          <p className="caption-2 italic text-cream-dim">Sciaenops ocellatus</p>
+        <PixelPanel tone="dark">
+          <div className="relative overflow-hidden px-4 pb-5 pt-24 text-cream sm:px-6 sm:pb-6 sm:pt-32">
+            <div
+              ref={sheen}
+              className="pointer-events-none absolute -inset-1/4 bg-[radial-gradient(closest-side,rgba(234,228,215,0.10),transparent)] opacity-0"
+              aria-hidden="true"
+            />
+            <div className="relative">
+              {/* HUD: what the AI saw, and how sure it is. */}
+              <div className="flex items-center justify-between gap-4 font-mono text-sm font-semibold">
+                <span className="inline-flex items-center gap-2 text-amber-light">
+                  <span className="h-2.5 w-2.5 bg-amber animate-[blink_1.2s_steps(1)_infinite]" aria-hidden="true" />
+                  Identified
+                </span>
+                <span className="inline-flex items-center gap-2 text-cream-mid">
+                  <span className="flex gap-[2px]" aria-hidden="true">
+                    {Array.from({ length: 10 }, (_, i) => (
+                      <span key={i} className={cn("h-2.5 w-1.5", i < 9 ? "bg-amber" : "bg-amber/40")} />
+                    ))}
+                  </span>
+                  97% match
+                </span>
+              </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="data rounded-full bg-cream/10 px-2.5 py-0.5 text-cream">27.5 in</span>
-            <TierChip tier="rare" tone="dark" />
-            <span className="caption-4 rounded-full border border-amber/50 px-2.5 py-0.5 text-amber-light">New in your HookBook</span>
-          </div>
+              <div className="mt-2 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="heading-3 text-cream">Brook trout</p>
+                  <p className="caption-2 italic text-cream-dim">Salvelinus fontinalis</p>
+                </div>
+                {/* First of its kind: a new page in the HookBook. */}
+                <PixelPanel tone="amber" shadow={3} className="mt-1 shrink-0">
+                  <p className="px-1.5 py-0.5 text-center font-mono text-xs font-bold leading-tight text-ink">
+                    NEW!
+                    <span className="block font-semibold">HookBook +1</span>
+                  </p>
+                </PixelPanel>
+              </div>
 
-          <p className="caption-4 mt-6 border-t border-cream/10 pt-4 text-cream-dim">Conditions at the catch</p>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {conditions.map(({ icon: I, text }) => (
-              <li key={text} className="inline-flex items-center gap-1.5 rounded-full border border-cream/15 px-2.5 py-1">
-                <I className="h-3.5 w-3.5 text-cream-dim" aria-hidden="true" />
-                <span className="font-mono text-xs text-cream">{text}</span>
-              </li>
-            ))}
-          </ul>
+              {/* The catch, as three item slots. */}
+              <dl className="mt-4 grid grid-cols-3 gap-2 font-mono">
+                <div className={cn(slot, "px-2.5 py-2")}>
+                  <dt className="text-xs text-cream-dim">Length</dt>
+                  <dd className="whitespace-nowrap text-base font-bold leading-tight sm:text-lg text-cream tabular-nums">11.4 in</dd>
+                </div>
+                <div className={cn(slot, "px-2.5 py-2")}>
+                  <dt className="text-xs text-cream-dim">Rarity</dt>
+                  <dd className="inline-flex items-center gap-1.5 text-base font-bold leading-tight sm:text-lg text-cream">
+                    <span className={cn("h-2.5 w-2.5", swatch.rare)} aria-hidden="true" />
+                    Rare
+                  </dd>
+                </div>
+                <div className={cn(slot, "px-2.5 py-2")}>
+                  <dt className="text-xs text-cream-dim">XP</dt>
+                  <dd className="whitespace-nowrap text-base font-bold leading-tight sm:text-lg text-amber-light tabular-nums">+120</dd>
+                </div>
+              </dl>
+
+              {/* Where and when. */}
+              <p className="mt-4 flex items-center gap-2 font-mono text-sm text-cream-mid">
+                <PxIcon name="pin" className="h-3.5 w-3 text-amber-light" />
+                Centennial Lake, MD · 6:42 AM
+              </p>
+
+              {/* Conditions, logged automatically. */}
+              <ul className="mt-3 grid grid-cols-2 gap-2 font-mono text-sm" aria-label="Conditions at the catch">
+                {conditions.map((c, i) => (
+                  <li key={c.label} className={cn(slot, "px-2.5 py-1.5", i === conditions.length - 1 && "col-span-2")}>
+                    <span className="flex items-center gap-1.5 text-xs text-cream-dim">
+                      <PxIcon name={c.icon} className="h-3 w-auto text-sea-foam" />
+                      {c.label}
+                    </span>
+                    <span className="block truncate text-cream">{c.value}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-        </div>
+        </PixelPanel>
       </div>
     </figure>
   );

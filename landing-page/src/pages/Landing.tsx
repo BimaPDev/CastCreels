@@ -4,7 +4,7 @@ import { faq } from '@/content/faq';
 import { SITE } from '@/lib/site';
 import Hero from '@/components/landing/Hero';
 import SnapShare from '@/components/landing/SnapShare';
-import Sessions from '@/components/landing/Sessions';
+import Tanks from '@/components/landing/Tanks';
 import HookBook from '@/components/landing/HookBook';
 import Spots from '@/components/landing/Spots';
 import Together from '@/components/landing/Together';
@@ -23,7 +23,7 @@ export default function Landing() {
       />
       <Hero />
       <SnapShare />
-      <Sessions />
+      <Tanks />
       <HookBook />
       <Spots />
       <Together />

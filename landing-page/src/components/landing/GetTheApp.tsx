@@ -1,5 +1,7 @@
 import { cn } from "@/lib/cn";
-import { useId } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { GO_FISHING_EVENT } from "../FishEasterEgg";
+import Angler from "./Angler";
 import { DownloadButton } from "../Pixel";
 import { Swells } from "../Water";
 import { Sprite } from "./Species";
@@ -115,10 +117,39 @@ function Leap({ className }: { className?: string }) {
 }
 
 export default function GetTheApp() {
+  // Easter egg: startle 5 to 8 fish anywhere on the page and an angler rows out here.
+  // If the sunset isn't on screen yet, she waits until it is, so nobody misses her.
+  const [trip, setTrip] = useState(0);
+  const out = useRef(false);
+  const band = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = band.current;
+    if (!el) return;
+    let seen = false;
+    let pending = false;
+    const go = () => {
+      pending = false;
+      if (out.current) return;
+      out.current = true;
+      setTrip((t) => t + 1);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      seen = !!e?.isIntersecting;
+      if (seen && pending) go();
+    }, { threshold: 0.4 });
+    io.observe(el);
+    const onGo = () => (seen ? go() : (pending = true));
+    window.addEventListener(GO_FISHING_EVENT, onGo);
+    return () => {
+      io.disconnect();
+      window.removeEventListener(GO_FISHING_EVENT, onGo);
+    };
+  }, []);
   return (
     // Full bleed: the sunset sits on the page with rounded top corners; its sea runs on into the footer below.
     <section id="get-the-app" className="mt-8 scroll-mt-16 sm:mt-12">
-      <div className="relative isolate overflow-hidden rounded-t-[2.5rem] bg-[linear-gradient(100deg,theme(colors.amber.strong)_0%,theme(colors.amber.strong)_38%,#D06A33_66%,theme(colors.sun.DEFAULT)_100%)]">
+      <div ref={band} className="relative isolate overflow-hidden rounded-t-[2.5rem] bg-[linear-gradient(100deg,theme(colors.amber.strong)_0%,theme(colors.amber.strong)_38%,#D06A33_66%,theme(colors.sun.DEFAULT)_100%)]">
         {/* Sun setting into the sea, right side, behind everything. */}
         <StripedSun className="absolute bottom-12 right-[-6%] -z-10 w-[min(70%,620px)] opacity-95 sm:bottom-16" />
 
@@ -127,6 +158,9 @@ export default function GetTheApp() {
 
         {/* The sea: three swells; the front one continues as the footer's deep water. */}
         <Swells className="absolute inset-x-0 bottom-0 -z-10 h-28 sm:h-32" />
+
+        {/* The angler, out on the swells once someone has startled enough fish. */}
+        <Angler trip={trip} onDone={() => (out.current = false)} />
 
         <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-5 pb-[23rem] pt-16 sm:px-8 sm:pb-[26rem] sm:pt-20 lg:grid-cols-12 lg:pb-48 lg:pt-24">
           <div className="min-w-0 lg:col-span-6">

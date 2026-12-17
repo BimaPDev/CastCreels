@@ -5,6 +5,7 @@ export const SITE = {
   name: "CastCreel",
   // The company behind CastCreel.
   legalName: "TroutVale LLC",
+  partner: { name: "Maryland Department of Natural Resources", short: "Maryland DNR", url: "https://dnr.maryland.gov/wildlife/pages/default.aspx" },
   legalState: "Maryland",
   tagline: "Snap it. We log the rest.",
   description:

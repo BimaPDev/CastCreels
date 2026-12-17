@@ -34,6 +34,7 @@ export default function Footer() {
                 Snap a catch and CastCreel logs the species, size and
                 conditions. Fill your HookBook and keep your spots to yourself.
               </p>
+
             </div>
 
             <nav aria-label="Product">

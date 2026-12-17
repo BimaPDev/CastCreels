@@ -2,7 +2,7 @@ import type React from "react";
 import { cn } from "@/lib/cn";
 import { TIERS, type Tier } from "@/content/species";
 
-const swatch: Record<Tier, string> = {
+export const swatch: Record<Tier, string> = {
   common: "bg-tier-common",
   uncommon: "bg-tier-uncommon",
   rare: "bg-tier-rare",

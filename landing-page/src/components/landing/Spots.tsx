@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { cn } from "@/lib/cn";
 import { PixelPanel } from "../Pixel";
+import ShadowFish from "./ShadowFish";
 
 // Map art (art/ui.px.js "lake") is 120x68 art px; positions below are in those units.
 const MAP_W = 120;
@@ -10,6 +11,43 @@ const SHOWN = { x: 45, y: 33 }; // where the public pin lands, inside the 500 m 
 const RING = 40; // the ring sprite's size; 18 art px radius ≈ 500 m on this map
 
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
+
+// The lake map's water colours (deep, mid, shallow, glint). A tap on any of them splashes.
+const WATER = new Set(["2f6f6b", "3e8a83", "5ea59a", "bfddd3"]);
+// Fish shadows keep to the two deeper shades, away from the shallows.
+const DEEP = new Set(["2f6f6b", "3e8a83", "bfddd3"]);
+// The splash sprite (art/lake_splash.px.js): 8 frames of 31x19 art px, centred on (15, 10).
+const SPLASH = { w: 31, h: 19, cx: 15, cy: 10, ms: 570 };
+
+type Splash = { id: number; x: number; y: number };
+
+/** Reads the map's pixels once, so a tap can tell water from grass, trees and the dock. */
+function useWaterMask() {
+  const mask = useRef<Uint8ClampedArray | null>(null);
+  useEffect(() => {
+    const img = new Image();
+    img.src = "/ui/lake.png";
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = MAP_W;
+      c.height = MAP_H;
+      const ctx = c.getContext("2d");
+      if (!ctx) return;
+      ctx.drawImage(img, 0, 0);
+      mask.current = ctx.getImageData(0, 0, MAP_W, MAP_H).data;
+    };
+  }, []);
+  const colorAt = (x: number, y: number) => {
+    const d = mask.current;
+    if (!d || x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return "";
+    const i = (y * MAP_W + x) * 4;
+    return [d[i], d[i + 1], d[i + 2]].map((v) => v!.toString(16).padStart(2, "0")).join("");
+  };
+  return {
+    isWater: (x: number, y: number) => WATER.has(colorAt(x, y)),
+    isDeep: (x: number, y: number) => DEEP.has(colorAt(x, y)),
+  };
+}
 
 /**
  * One pixel map, two views. It flips between "you" and "everyone else" on its own until
@@ -24,6 +62,37 @@ export default function Spots() {
     const id = window.setInterval(() => setPublicView((v) => !v), 3200);
     return () => window.clearInterval(id);
   }, [touched]);
+
+  const { isWater, isDeep } = useWaterMask();
+  const [splashes, setSplashes] = useState<Splash[]>([]);
+  // Only the newest splash, for the fish; it doesn't change when old splashes finish.
+  const [lastSplash, setLastSplash] = useState<Splash | null>(null);
+  const nextId = useRef(0);
+
+  // Map a pointer to art px on the lake map.
+  const toArt = (e: PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return {
+      x: Math.floor(((e.clientX - r.left) / r.width) * MAP_W),
+      y: Math.floor(((e.clientY - r.top) / r.height) * MAP_H),
+    };
+  };
+
+  const splash = (e: PointerEvent<HTMLDivElement>) => {
+    const { x, y } = toArt(e);
+    if (!isWater(x, y)) return;
+    const id = nextId.current++;
+    const s = { id, x: x + 0.5, y: y + 0.5 };
+    setSplashes((all) => [...all.slice(-5), s]);
+    setLastSplash(s);
+    window.setTimeout(() => setSplashes((s) => s.filter((p) => p.id !== id)), SPLASH.ms + 60);
+  };
+
+  // A pointer over water shows the hand, so the lake reads as something to poke.
+  const hover = (e: PointerEvent<HTMLDivElement>) => {
+    const { x, y } = toArt(e);
+    e.currentTarget.style.cursor = isWater(x, y) ? "pointer" : "";
+  };
 
   const pick = (v: boolean) => {
     setTouched(true);
@@ -65,8 +134,16 @@ export default function Spots() {
         </div>
 
         <PixelPanel tone="dark">
-          <div className="relative overflow-hidden" style={{ aspectRatio: `${MAP_W} / ${MAP_H}` }}>
+          <div
+            className="relative touch-manipulation select-none overflow-hidden"
+            style={{ aspectRatio: `${MAP_W} / ${MAP_H}` }}
+            onPointerDown={splash}
+            onPointerMove={hover}
+          >
             <img src="/ui/lake.png" alt="" className="pixel absolute inset-0 h-full w-full" width={MAP_W * 5} height={MAP_H * 5} />
+
+            {/* Fish shadows under the surface; they bolt from a splash. */}
+            <ShadowFish w={MAP_W} h={MAP_H} isDeep={isDeep} isWater={isWater} splash={lastSplash} />
 
             {/* The 500 m ring, around the public pin. */}
             <img
@@ -96,6 +173,23 @@ export default function Spots() {
                 style={{ left: pct(REAL.x, MAP_W), top: pct(REAL.y, MAP_H), width: pct(14, MAP_W) }}
               />
             </div>
+
+            {/* Splashes, wherever the water was tapped. */}
+            {splashes.map((p) => (
+              <span
+                key={p.id}
+                aria-hidden="true"
+                className="pointer-events-none absolute bg-no-repeat [background-size:800%_100%] [image-rendering:pixelated]"
+                style={{
+                  left: pct(p.x - SPLASH.cx - 0.5, MAP_W),
+                  top: pct(p.y - SPLASH.cy - 0.5, MAP_H),
+                  width: pct(SPLASH.w, MAP_W),
+                  height: pct(SPLASH.h, MAP_H),
+                  backgroundImage: "url(/ui/lake_splash.png)",
+                  animation: `sprite-swim ${SPLASH.ms}ms steps(8, jump-none) 1 forwards`,
+                }}
+              />
+            ))}
 
             {/* Scale bar. */}
             <div className="absolute bottom-[6%] left-[4%] flex items-end gap-2 text-cream">

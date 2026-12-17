@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChatCircle, Check, DotsThree, Drop, FacebookLogo, Heart, InstagramLogo, Lightning, MapPin, Moon, Waves, XLogo, type Icon } from "@phosphor-icons/react";
+import { ChatCircle, Check, DotsThree, Drop, FacebookLogo, Gauge, Heart, InstagramLogo, Lightning, MapPin, Moon, XLogo, type Icon } from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
 import { PixelPanel } from "../Pixel";
 import { Sprite, TierChip } from "./Species";
@@ -18,15 +18,15 @@ const STEPS: { title: string; body: string; ms: number }[] = [
 ];
 
 const candidates = [
-  { name: "Striped bass", pct: 96 },
-  { name: "White perch", pct: 3 },
-  { name: "Hybrid striper", pct: 1 },
+  { name: "Brook trout", pct: 97 },
+  { name: "Brown trout", pct: 2 },
+  { name: "Tiger trout", pct: 1 },
 ];
 
 const conditions: { icon: Icon; text: string }[] = [
-  { icon: Waves, text: "Tide rising" },
-  { icon: Drop, text: "Water 54°F" },
-  { icon: Moon, text: "Full moon" },
+  { icon: Drop, text: "Water 52°F" },
+  { icon: Gauge, text: "Pressure falling" },
+  { icon: Moon, text: "Waning gibbous" },
 ];
 
 const targets: { icon: Icon; label: string }[] = [
@@ -36,8 +36,11 @@ const targets: { icon: Icon; label: string }[] = [
   { icon: DotsThree, label: "More" },
 ];
 
-/** The "photo": dusk over the river, the fish held up to the lens. */
-function Photo({ live, dim, fishY = 46 }: { live?: boolean; dim?: boolean; fishY?: number }) {
+/** Fired by FishLeap: true once the hero's trout has landed in the phone, false when it leaves. */
+export const PHONE_FISH_EVENT = "castcreel:phone-fish";
+
+/** The "photo": dawn over the river, the fish held up to the lens. */
+function Photo({ live, dim, fishY = 46, empty }: { live?: boolean; dim?: boolean; fishY?: number; empty?: boolean }) {
   return (
     <div className="absolute inset-0 overflow-hidden bg-[linear-gradient(to_bottom,theme(colors.sun.light)_0%,theme(colors.sun.DEFAULT)_34%,theme(colors.sea.light)_34%,theme(colors.sea.DEFAULT)_62%,theme(colors.sea.abyss)_100%)]">
       {/* Glints on the water, in hard pixel dashes. */}
@@ -47,9 +50,9 @@ function Photo({ live, dim, fishY = 46 }: { live?: boolean; dim?: boolean; fishY
         ))}
       </div>
       <Sprite
-        slug="striped-bass"
+        slug="brook-trout"
         play={live ? "always" : "never"}
-        style={{ top: `${fishY}%` }}
+        style={{ top: `${fishY}%`, visibility: empty ? "hidden" : undefined }}
         className="absolute left-1/2 w-[112%] -translate-x-1/2 -translate-y-1/2 -rotate-6 drop-shadow-[0_10px_0_rgba(16,44,45,0.45)]"
       />
       {dim && <div aria-hidden="true" className="absolute inset-0 bg-night-deep/55" />}
@@ -62,7 +65,37 @@ function Corner({ className }: { className: string }) {
   return <span aria-hidden="true" className={cn("absolute h-6 w-6 border-amber", className)} />;
 }
 
-function SnapScreen() {
+/** `waiting`: the camera is up but there's no fish yet (the hero's trout hasn't jumped in). */
+function SnapScreen({ waiting }: { waiting?: boolean }) {
+  if (waiting) {
+    return (
+      <>
+        <Photo empty />
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-night-deep/60 to-transparent" />
+        <div aria-hidden="true" className="absolute inset-0 grid grid-cols-3 grid-rows-3">
+          {Array.from({ length: 9 }, (_, i) => (
+            <span key={i} className="border-b border-r border-cream/15" />
+          ))}
+        </div>
+        <p className="absolute inset-x-0 top-[64%] text-center font-mono text-sm font-semibold text-cream">
+          <span className="bg-night-deep/70 px-2 py-1">
+            Waiting for a fish<span className="animate-[blink_1s_steps(1)_infinite]">_</span>
+          </span>
+        </p>
+        <div className="absolute inset-x-0 top-0 flex items-center justify-between px-4 pt-9 font-mono text-xs font-semibold text-cream">
+          <Lightning weight="fill" className="h-4 w-4" aria-hidden="true" />
+          <span className="bg-night-deep/60 px-2 py-0.5">Catch cam</span>
+          <span className="w-4" />
+        </div>
+        <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 bg-night-deep/80 pb-6 pt-4">
+          <span className="font-mono text-xs font-semibold tracking-widest text-amber-light">PHOTO</span>
+          <span className="grid h-16 w-16 place-items-center rounded-full border-4 border-cream/50">
+            <span className="block h-11 w-11 rounded-full bg-cream/50" />
+          </span>
+        </div>
+      </>
+    );
+  }
   return (
     <>
       <Photo live />
@@ -116,8 +149,8 @@ function KnowScreen() {
 
       {/* What it reads off the photo, tagged as it finds each one. */}
       {[
-        { text: "Stripes", at: "left-[6%] top-[11%]", delay: 400 },
-        { text: "Fin shape", at: "right-[6%] top-[11%]", delay: 800 },
+        { text: "Spots", at: "left-[6%] top-[11%]", delay: 400 },
+        { text: "Fin edges", at: "right-[6%] top-[11%]", delay: 800 },
       ].map((t) => (
         <span
           key={t.text}
@@ -135,7 +168,7 @@ function KnowScreen() {
           <span className="block h-[3px] w-full bg-[repeating-linear-gradient(to_right,theme(colors.amber.DEFAULT)_0_8px,transparent_8px_12px)]" />
         </div>
         <p className="mt-1 text-center animate-[pop-in_200ms_steps(2)_1900ms_both]">
-          <span className="bg-amber px-2 py-0.5 font-mono text-xs font-bold text-ink">31.0 in</span>
+          <span className="bg-amber px-2 py-0.5 font-mono text-xs font-bold text-ink">11.4 in</span>
         </p>
       </div>
 
@@ -169,13 +202,13 @@ function KnowScreen() {
           <div className="relative animate-[pop-in_300ms_steps(3)_2400ms_both]">
             <div className="flex items-baseline justify-between gap-3">
               <p className="caption-4 text-amber-light">AI says</p>
-              <p className="data text-amber-light">96% match</p>
+              <p className="data text-amber-light">97% match</p>
             </div>
-            <p className="heading-4 mt-0.5 text-cream">Striped bass</p>
-            <p className="caption-2 italic text-cream-dim">Morone saxatilis</p>
+            <p className="heading-4 mt-0.5 text-cream">Brook trout</p>
+            <p className="caption-2 italic text-cream-dim">Salvelinus fontinalis</p>
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-              <span className="data bg-cream/10 px-2 py-0.5">31.0 in</span>
-              <TierChip tier="uncommon" tone="dark" />
+              <span className="data bg-cream/10 px-2 py-0.5">11.4 in</span>
+              <TierChip tier="rare" tone="dark" />
             </div>
             <ul className="mt-2 flex flex-wrap gap-1.5 border-t border-cream/10 pt-2">
               {conditions.map(({ icon: I, text }, i) => (
@@ -206,17 +239,17 @@ function ShareScreen() {
       <div className="animate-[card-rise_600ms_cubic-bezier(0.34,1.56,0.64,1)_both]">
         <div className="px-frame px-frame-light -rotate-2 text-ink">
           <div className="relative h-28 overflow-hidden bg-[linear-gradient(to_bottom,theme(colors.sun.light),theme(colors.sun.DEFAULT)_45%,theme(colors.sea.DEFAULT)_45%)]">
-            <Sprite slug="striped-bass" play="always" className="absolute left-1/2 top-1/2 w-[92%] -translate-x-1/2 -translate-y-1/2" />
+            <Sprite slug="brook-trout" play="always" className="absolute left-1/2 top-1/2 w-[92%] -translate-x-1/2 -translate-y-1/2" />
           </div>
           <div className="px-1 pt-2">
-            <p className="heading-4 leading-none">Striped bass</p>
+            <p className="heading-4 leading-none">Brook trout</p>
             <div className="mt-1.5 flex items-center justify-between font-mono text-xs">
-              <span className="font-bold text-amber-deep">31.0 in</span>
-              <span className="text-ink-mid">Dec 17 · 6:52 am</span>
+              <span className="font-bold text-amber-deep">11.4 in</span>
+              <span className="text-ink-mid">Dec 17 · 6:42 am</span>
             </div>
             <p className="mt-1.5 flex items-center gap-1 font-mono text-[11px] text-ink-mid">
               <MapPin weight="fill" className="h-3 w-3" aria-hidden="true" />
-              Choptank River area
+              Centennial Lake area
             </p>
             <div className="mt-2 flex items-center gap-1.5 border-t border-ink/10 pt-1.5">
               <img src="/brand/castcreel-mark.svg" alt="" className="h-3.5 w-3.5" />
@@ -269,14 +302,33 @@ function ShareScreen() {
   );
 }
 
-const SCREENS: (() => ReactNode)[] = [SnapScreen, KnowScreen, ShareScreen];
+const SCREENS: ((p: { waiting?: boolean }) => ReactNode)[] = [SnapScreen, KnowScreen, ShareScreen];
 
 export default function SnapShare() {
   const [step, setStep] = useState(0);
   const [run, setRun] = useState(0); // bumps to replay a step's animations
   const [auto, setAuto] = useState(true);
   const [visible, setVisible] = useState(false);
+  // The trout from the hero jumps into this phone (FishLeap). Until it lands, the camera waits.
+  const [fishIn, setFishIn] = useState(false);
   const phone = useRef<HTMLDivElement>(null);
+
+  const autoRef = useRef(auto);
+  autoRef.current = auto;
+
+  useEffect(() => {
+    const on = (e: Event) => {
+      // Once someone has picked a step, the phone is theirs: the leap no longer drives it.
+      if (!autoRef.current) return;
+      const inPhone = Boolean((e as CustomEvent<boolean>).detail);
+      setFishIn(inPhone);
+      // Start the story over from the snap each time the fish arrives or leaves.
+      setStep(0);
+      setRun((r) => r + 1);
+    };
+    window.addEventListener(PHONE_FISH_EVENT, on);
+    return () => window.removeEventListener(PHONE_FISH_EVENT, on);
+  }, []);
 
   // Only play while the phone is on screen, and restart the step when it comes back.
   useEffect(() => {
@@ -291,16 +343,17 @@ export default function SnapShare() {
   }, []);
 
   useEffect(() => {
-    if (!auto || !visible) return;
+    if (!auto || !visible || !fishIn) return;
     const id = window.setTimeout(() => {
       setStep((s) => (s + 1) % STEPS.length);
       setRun((r) => r + 1);
     }, STEPS[step].ms);
     return () => window.clearTimeout(id);
-  }, [auto, visible, step, run]);
+  }, [auto, visible, fishIn, step, run]);
 
   const pick = (i: number) => {
     setAuto(false);
+    setFishIn(true); // picking a step shows it with the fish, wherever the leap is
     setStep(i);
     setRun((r) => r + 1);
   };
@@ -320,21 +373,21 @@ export default function SnapShare() {
       {/* The phone. */}
       <div ref={phone} className="min-w-0 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-center">
         <PixelPanel tone="dark" className="mx-auto w-full max-w-[340px]">
-          <div className="relative aspect-[9/16] overflow-hidden bg-night-deep">
+          <div data-leap="phone" className="relative aspect-[9/16] overflow-hidden bg-night-deep">
             <div key={`${step}-${run}`} className="absolute inset-0 animate-[screen-in_180ms_steps(2)_both]">
-              <Screen />
+              <Screen waiting={!fishIn} />
             </div>
             {/* Status bar. */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between px-4 pt-2 font-mono text-[11px] font-semibold text-cream">
-              <span>6:52</span>
+              <span>6:42</span>
               <span className="h-4 w-16 rounded-full bg-black" />
               <span>87%</span>
             </div>
           </div>
         </PixelPanel>
         <p className="sr-only" aria-live="polite">
-          {["Step 1: the camera frames a striped bass and takes the photo.",
-            "Step 2: the AI reads the stripes and fins, measures 31 inches, and identifies a striped bass, 96% match, uncommon.",
+          {["Step 1: the camera frames a brook trout and takes the photo.",
+            "Step 2: the AI reads the spots and fins, measures 11.4 inches, and identifies a brook trout, 97% match, rare.",
             "Step 3: a share card is made and shared to Instagram, Facebook, X or anywhere else."][step]}
         </p>
       </div>
@@ -368,7 +421,7 @@ export default function SnapShare() {
                     <span aria-hidden="true" className={cn("mt-3 block h-1.5 bg-ink/10 dark:bg-cream/10", !on && "invisible")}>
                       <span
                         key={`${step}-${run}`}
-                        className={cn("block h-full origin-left bg-amber", auto && visible && "animate-[bar-fill_linear_both]")}
+                        className={cn("block h-full origin-left bg-amber", auto && visible && fishIn && "animate-[bar-fill_linear_both]")}
                         style={{ animationDuration: `${s.ms}ms` }}
                       />
                     </span>
