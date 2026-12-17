@@ -330,14 +330,12 @@ export default function SnapShare() {
     return () => window.removeEventListener(PHONE_FISH_EVENT, on);
   }, []);
 
-  // Only play while the phone is on screen, and restart the step when it comes back.
+  // Only advance while the phone is on screen.
   useEffect(() => {
     const el = phone.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => {
-      setVisible(e.isIntersecting);
-      if (e.isIntersecting) setRun((r) => r + 1);
-    }, { threshold: 0.5 });
+    // Pause and resume only: restarting the step here replayed the snap on every small scroll.
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.5 });
     io.observe(el);
     return () => io.disconnect();
   }, []);

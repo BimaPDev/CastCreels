@@ -49,13 +49,16 @@ const FRONT: Prop[] = [
   { src: "rock_small", w: 18, h: 11, x: 96, wide: true },
 ];
 
-// Residents that stay put (flatfish lie still; the octopus works its arms).
-const RESTING: { slug: string; x: number; play: "never" | "always"; flip?: boolean; wide?: boolean }[] = [
-  { slug: "summer-flounder", x: 30, play: "never", wide: true },
-  { slug: "eastern-oyster", x: 50, play: "never" },
-  { slug: "common-octopus", x: 72, play: "always" },
-  { slug: "bay-scallop", x: 85, play: "never", wide: true },
-  { slug: "winter-flounder", x: 12, play: "never", flip: true, wide: true },
+// Residents that rest on the bottom (flatfish lie still; the octopus works its arms).
+// Tap one and it reacts its own way (FishEasterEgg): flatfish and the scallop scoot off in a
+// puff of sand, the octopus jets away in a cloud of ink, the oyster clamps shut.
+type React = "scoot" | "jet" | "clamp";
+const RESTING: { slug: string; x: number; play: "never" | "always"; react: React; flip?: boolean; wide?: boolean }[] = [
+  { slug: "summer-flounder", x: 30, play: "never", react: "scoot", wide: true },
+  { slug: "eastern-oyster", x: 50, play: "never", react: "clamp" },
+  { slug: "common-octopus", x: 72, play: "always", react: "jet" },
+  { slug: "bay-scallop", x: 85, play: "never", react: "scoot", wide: true },
+  { slug: "winter-flounder", x: 12, play: "never", react: "scoot", flip: true, wide: true },
 ];
 
 // Walkers: crabs scuttle, the lobster plods. Seconds to cross the floor.
@@ -104,7 +107,7 @@ function PropImage({ p }: { p: Prop }) {
 
 export default function Seabed({ className }: { className?: string }) {
   return (
-    <div className={cn("pointer-events-none relative h-36 sm:h-40", className)} aria-hidden="true">
+    <div data-seabed className={cn("pointer-events-none relative h-36 sm:h-40", className)} aria-hidden="true">
       {BACK.map((p, i) => (
         <PropImage key={`b${i}`} p={p} />
       ))}
@@ -121,7 +124,9 @@ export default function Seabed({ className }: { className?: string }) {
           className={cn("absolute w-32 -translate-x-1/2", r.wide && "hidden sm:block")}
           style={{ left: `${r.x}%`, bottom: FLOOR - 22 }}
         >
-          <Sprite slug={r.slug} play={r.play} facing={r.flip ? "left" : "right"} className="w-full" />
+          <span data-fish data-react={r.react} data-dir={r.flip ? "left" : "right"} className="pointer-events-auto block cursor-pointer">
+            <Sprite slug={r.slug} play={r.play} facing={r.flip ? "left" : "right"} className="w-full" />
+          </span>
         </div>
       ))}
 

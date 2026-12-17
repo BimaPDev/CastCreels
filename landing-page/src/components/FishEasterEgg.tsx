@@ -69,6 +69,113 @@ export default function FishEasterEgg() {
       }
     };
 
+    // A puff of pixel particles (sand or ink) from a point: they burst out, then settle.
+    const puff = (x: number, y: number, colors: string[], count: number, spread: number) => {
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement("span");
+        const size = 4 + (i % 3) * 2;
+        Object.assign(p.style, {
+          position: "fixed",
+          left: `${x - size / 2}px`,
+          top: `${y - size / 2}px`,
+          width: `${size}px`,
+          height: `${size}px`,
+          zIndex: "60",
+          pointerEvents: "none",
+          background: colors[i % colors.length],
+        });
+        document.body.appendChild(p);
+        const a = (i / count) * Math.PI - Math.PI; // the upper half: up and out
+        const dx = Math.cos(a) * spread * (0.6 + ((i * 37) % 10) / 20);
+        const dy = Math.sin(a) * spread * 0.7;
+        p.animate(
+          [
+            { transform: "translate(0, 0)", opacity: 1 },
+            { transform: `translate(${dx}px, ${dy}px)`, opacity: 0.9, offset: 0.45 },
+            { transform: `translate(${dx * 1.2}px, ${dy * 0.3}px)`, opacity: 0 },
+          ],
+          { duration: 900 + (i % 4) * 120, easing: "steps(10, jump-none)" },
+        ).finished.finally(() => p.remove());
+      }
+    };
+
+    // Bottom dwellers don't flee the screen: they move along the floor and settle somewhere new.
+    const react = (fish: HTMLElement) => {
+      const kind = fish.dataset.react;
+      const sprite = fish.querySelector<HTMLElement>(".sprite");
+      const r = fish.getBoundingClientRect();
+      const done = () => delete fish.dataset.fleeing;
+
+      if (kind === "clamp") {
+        // The oyster snaps shut: a hard shake in place.
+        fish
+          .animate(
+            [0, -3, 3, -3, 3, -2, 2, 0].map((x) => ({ transform: `translate3d(${(Number(fish.dataset.ox) || 0) + x}px, 0, 0)` })),
+            { duration: 420, easing: "steps(8, jump-none)" },
+          )
+          .finished.finally(done);
+        return;
+      }
+
+      const jet = kind === "jet";
+      const ox = Number(fish.dataset.ox) || 0;
+      let dir = fish.dataset.dir === "left" ? -1 : 1;
+      const dist = (jet ? 180 : 100) + Math.random() * (jet ? 80 : 60);
+      // Stay on the floor: turn around rather than leave it.
+      const floor = fish.closest("[data-seabed]")?.getBoundingClientRect();
+      if (floor && (r.left + dir * dist < floor.left + 8 || r.right + dir * dist > floor.right - 8)) {
+        dir = -dir;
+        fish.dataset.dir = dir < 0 ? "left" : "right";
+        sprite?.classList.toggle("-scale-x-100", dir < 0);
+      }
+      // Settle somewhere clear: not on top of another resident (it would hide it from taps).
+      const others = [...(fish.closest("[data-seabed]")?.querySelectorAll<HTMLElement>("[data-react]") ?? [])]
+        .filter((o) => o !== fish && o.offsetParent)
+        .map((o) => o.getBoundingClientRect());
+      const clear = (d: number) =>
+        r.left + d >= (floor?.left ?? 0) + 8 &&
+        r.right + d <= (floor?.right ?? innerWidth) - 8 &&
+        others.every((o) => r.right + d < o.left + 6 || r.left + d > o.right - 6);
+      let step = dir * dist;
+      if (!clear(step)) {
+        const tries = [1.4, 0.6, 1.8, -1, -1.4, -0.6, -1.8].map((k) => dir * dist * k);
+        step = tries.find(clear) ?? step;
+        if (Math.sign(step) !== dir) {
+          dir = -dir;
+          fish.dataset.dir = dir < 0 ? "left" : "right";
+          sprite?.classList.toggle("-scale-x-100", dir < 0);
+        }
+      }
+      const nx = ox + step;
+
+      // Kick up sand (or ink) where it was lying.
+      puff(r.left + r.width / 2, r.bottom - r.height * 0.3, jet ? ["#2a2530", "#3b3442", "#4a4155"] : ["#c9b07a", "#a68d5c", "#e0cd9b"], jet ? 14 : 10, jet ? 70 : 46);
+
+      // Fins (or arms) going flat out while it moves, then still again.
+      const wasStill = sprite && !sprite.classList.contains("sprite-swim");
+      sprite?.classList.add("sprite-swim");
+      sprite?.style.setProperty("--sprite-dur", jet ? "260ms" : "180ms");
+      const lift = jet ? 34 : 10;
+      const move = fish.animate(
+        [
+          { transform: `translate3d(${ox}px, 0, 0)` },
+          { transform: `translate3d(${ox + step * 0.55}px, ${-lift}px, 0)`, offset: 0.45 },
+          { transform: `translate3d(${nx}px, 0, 0)` },
+        ],
+        { duration: jet ? 900 : 760, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" },
+      );
+      move.finished.then(() => {
+        fish.style.transform = `translate3d(${nx}px, 0, 0)`;
+        fish.dataset.ox = String(nx);
+        if (wasStill) sprite?.classList.remove("sprite-swim");
+        sprite?.style.removeProperty("--sprite-dur");
+        // Settling: a small puff where it lands.
+        const e = fish.getBoundingClientRect();
+        if (!jet) puff(e.left + e.width / 2, e.bottom - e.height * 0.3, ["#c9b07a", "#a68d5c"], 6, 24);
+        done();
+      });
+    };
+
     let taps = 0;
     let goal = nextGoal();
 
@@ -83,6 +190,11 @@ export default function FishEasterEgg() {
         taps = 0;
         goal = nextGoal();
         window.dispatchEvent(new CustomEvent(GO_FISHING_EVENT));
+      }
+
+      if (fish.dataset.react) {
+        react(fish);
+        return;
       }
 
       const dir = fish.dataset.dir === "left" ? -1 : 1;

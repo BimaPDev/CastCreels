@@ -18,6 +18,9 @@ import { PHONE_FISH_EVENT } from "./SnapShare";
  * toward the scroll for a gliding feel). Runs for everyone, Reduce Motion included.
  */
 const LANE_W = 136; // the lane brook trout's width (SwimLane SCHOOL)
+// Slack (px of scroll) around the phone hand-off, so small scrolls there don't flip the trout
+// back and forth between the flier and the phone (which would replay the phone's snap each time).
+const SLACK = 140;
 // Where the photo's fish sits in the phone screen (SnapShare Photo): centre, width, tilt.
 const PHONE_FISH = { y: 0.46, w: 1.12, rot: -6 };
 
@@ -134,7 +137,12 @@ export default function FishLeap() {
 
     const render = () => {
       const atCard = p <= 0.5;
-      const nowInPhone = p >= m.sP && p < m.sQ;
+      // In the phone from sP to sQ, with slack: once in, it stays until the scroll is clearly back
+      // above sP; coming back up from below, it settles in a little before sQ, where the flier
+      // is already sitting on the phone (the leave flight starts there), so nothing jumps.
+      const nowInPhone = inPhone
+        ? p >= m.sP - SLACK && p < m.sQ
+        : p >= m.sP && p < m.sQ - SLACK;
       const hidden = p >= m.sA && p < m.sB;
       const done = p >= m.s1 - 0.5;
 
