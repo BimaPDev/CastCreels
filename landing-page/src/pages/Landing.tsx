@@ -3,6 +3,7 @@ import { faqSchema, mobileAppSchema, organizationSchema } from '@/lib/jsonld';
 import { faq } from '@/content/faq';
 import { SITE } from '@/lib/site';
 import Hero from '@/components/landing/Hero';
+import SnapShare from '@/components/landing/SnapShare';
 import Sessions from '@/components/landing/Sessions';
 import HookBook from '@/components/landing/HookBook';
 import Spots from '@/components/landing/Spots';
@@ -23,6 +24,7 @@ export default function Landing() {
       <Hero />
       <Sessions />
       <HookBook />
+      <SnapShare />
       <Spots />
       <Together />
       <Faq />
