@@ -6,14 +6,16 @@
   "description": "CastCreel marketing site (landing, privacy, terms) — Vite + React + TS + Tailwind, SSG-prerendered.",
   "scripts": {
     "dev": "vite-react-ssg dev --host",
-    "build": "vite-react-ssg build && node scripts/generate-sitemap.mjs",
+    "build": "vite-react-ssg build && node scripts/generate-sitemap.mjs && cp dist/404/index.html dist/404.html",
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --ext .ts,.tsx --max-warnings=0"
   },
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.7",
     "clsx": "^2.1.1",
-    "lucide-react": "^0.454.0",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.31",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.27.0"

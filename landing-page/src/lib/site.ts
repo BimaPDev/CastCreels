@@ -3,9 +3,12 @@
  */
 export const SITE = {
   name: "CastCreel",
-  tagline: "Your AI-powered fishing field journal.",
+  // The company behind CastCreel.
+  legalName: "TroutVale LLC",
+  legalState: "Maryland",
+  tagline: "Snap it. We log the rest.",
   description:
-    "Snap a catch and CastCreel identifies the species, measures the size, and learns when and where you will bite next. A modern field journal for anglers.",
+    "Snap a catch and CastCreel names the species, estimates its size and logs the weather, tide and moon. Fill your HookBook, keep your spots private and fish with friends. Free, no subscription.",
   url: "https://castcreel.com",
   ogImage: "/og-image.png",
   twitter: "@castcreel",

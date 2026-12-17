@@ -24,7 +24,7 @@ export default function TableOfContents({ sections }: { sections: LegalSection[]
 
   return (
     <nav aria-label="Table of contents" className="text-sm">
-      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-ink/55 dark:text-cream/55">
+      <p className="mb-3 text-sm font-semibold text-ink dark:text-cream">
         Contents
       </p>
       <ol className="space-y-1.5">
@@ -33,13 +33,13 @@ export default function TableOfContents({ sections }: { sections: LegalSection[]
             <a
               href={`#${s.id}`}
               className={cn(
-                'group flex items-baseline gap-2 rounded-md py-1 pr-2 transition-colors duration-200 cursor-pointer',
+                'group flex items-baseline gap-2 rounded-md py-1 pr-2 transition-colors duration-300 cursor-pointer',
                 active === s.id
                   ? 'text-amber-deep dark:text-amber'
                   : 'text-ink/65 hover:text-ink dark:text-cream/65 dark:hover:text-cream',
               )}
             >
-              <span className="font-mono text-[10px] tabular-nums text-ink/40 dark:text-cream/40">
+              <span className="font-mono text-xs tabular-nums text-ink/40 dark:text-cream/40">
                 {String(i + 1).padStart(2, '0')}
               </span>
               <span className="leading-snug">{s.heading}</span>

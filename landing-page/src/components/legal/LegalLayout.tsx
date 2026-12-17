@@ -56,10 +56,10 @@ function renderBody(body: string) {
       blocks.push(
         <aside
           key={key++}
-          className="my-3 flex items-start gap-3 rounded-lg border border-dashed border-amber/50 bg-amber-soft/40 px-4 py-3 text-[15px] text-ink/80 not-prose dark:border-amber/40 dark:bg-amber/10 dark:text-cream/80"
+          className="my-3 flex items-start gap-3 rounded-lg border border-dashed border-amber/50 bg-amber-soft/40 px-4 py-3 text-sm text-ink/80 not-prose dark:border-amber/40 dark:bg-amber/10 dark:text-cream/80"
         >
-          <span className="mt-0.5 inline-flex h-5 items-center rounded-full bg-amber/20 px-2 text-[10px] font-semibold uppercase tracking-wider text-amber-deep dark:text-amber">
-            TODO
+          <span className="mt-0.5 inline-flex h-5 items-center rounded-full bg-amber/20 px-2 text-xs font-semibold text-amber-deep dark:text-amber">
+            To do
           </span>
           <p className="m-0">{todoMatch[1]}</p>
         </aside>,
@@ -85,20 +85,16 @@ function renderBody(body: string) {
 
 export default function LegalLayout({ doc }: { doc: LegalDoc }) {
   return (
-    <div className="px-5 pb-24 pt-32 sm:px-8 sm:pt-36">
+    <div className="px-4 pb-24 pt-32 sm:px-8 sm:pt-36">
       <div className="mx-auto w-full max-w-6xl">
         <header className="mb-12 max-w-3xl">
-          <p className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-amber-deep dark:text-amber">
-            <span className="h-px w-6 bg-amber-deep/60 dark:bg-amber/60" aria-hidden="true" />
-            Legal
-          </p>
-          <h1 className="font-display text-5xl leading-[1.05] tracking-tight text-ink sm:text-6xl dark:text-cream">
+          <h1 className="heading-1 text-ink dark:text-cream">
             {doc.title}
           </h1>
           <p className="mt-4 text-sm text-ink/60 dark:text-cream/60">
-            Last updated: <span className="font-medium text-ink/80 dark:text-cream/80">{doc.lastUpdated}</span>
+            Last updated: <span className="font-normal text-ink/80 dark:text-cream/80">{doc.lastUpdated}</span>
           </p>
-          <div className="mt-6 max-w-2xl rounded-xl border border-ink/10 bg-card p-5 text-[15px] leading-relaxed text-ink/80 dark:border-cream/10 dark:bg-carddark dark:text-cream/80">
+          <div className="mt-6 max-w-2xl rounded-xl border border-ink/10 bg-card p-5 text-sm leading-relaxed text-ink/80 dark:border-cream/10 dark:bg-carddark dark:text-cream/80">
             {doc.intro}
           </div>
           <WaveDivider className="mt-8" />

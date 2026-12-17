@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from '@phosphor-icons/react';
 
 const KEY = 'cc-theme';
 
@@ -31,7 +31,7 @@ export default function ThemeToggle() {
       onClick={toggle}
       aria-pressed={dark}
       aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-ink/10 bg-card text-ink transition-colors duration-200 hover:bg-paper-deep dark:border-cream/15 dark:bg-carddark dark:text-cream dark:hover:bg-herodark cursor-pointer"
+      className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-ink/15 bg-card text-ink transition-[background-color,transform] duration-300 ease-base active:scale-[0.98] hover:bg-paper-deep dark:border-cream/15 dark:bg-carddark dark:text-cream dark:hover:bg-herodark cursor-pointer"
     >
       {mounted && dark ? (
         <Sun className="h-4 w-4" aria-hidden="true" />

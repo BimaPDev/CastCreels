@@ -10,19 +10,19 @@ type Variant = "primary" | "secondary" | "ghost";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none";
+  "inline-flex items-center justify-center gap-2 rounded-full transition-[background-color,color,transform] duration-200 ease-base active:scale-[0.97] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-amber text-cream hover:bg-amber-deep active:bg-amber-deep  ",
+  primary: "bg-amber-strong text-card hover:bg-amber-deep",
   secondary:
     "bg-card text-ink border border-ink/10 hover:bg-paper-deep dark:bg-carddark dark:text-cream dark:border-cream/15 dark:hover:bg-herodark",
   ghost: "text-ink hover:bg-ink/5 dark:text-cream dark:hover:bg-cream/10",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-3 text-sm",
-  md: "h-11 px-5 text-[15px]",
-  lg: "h-12 px-6 text-base",
+  sm: "px-4 py-2 button-sm",
+  md: "px-5 py-2.5 button-md",
+  lg: "px-6 py-3 button-lg",
 };
 
 type CommonProps = {

@@ -1,24 +1,33 @@
 import { SEO } from '@/lib/seo';
-import { mobileAppSchema, organizationSchema } from '@/lib/jsonld';
+import { faqSchema, mobileAppSchema, organizationSchema } from '@/lib/jsonld';
+import { faq } from '@/content/faq';
 import { SITE } from '@/lib/site';
 import Hero from '@/components/landing/Hero';
-import FeatureGrid from '@/components/landing/FeatureGrid';
-import HowItWorks from '@/components/landing/HowItWorks';
-import CtaStrip from '@/components/landing/CtaStrip';
+import Sessions from '@/components/landing/Sessions';
+import HookBook from '@/components/landing/HookBook';
+import Spots from '@/components/landing/Spots';
+import Together from '@/components/landing/Together';
+import Faq from '@/components/landing/Faq';
+import GetTheApp from '@/components/landing/GetTheApp';
+import FishLeap from '@/components/landing/FishLeap';
 
 export default function Landing() {
   return (
     <>
       <SEO
-        title={`${SITE.name} — ${SITE.tagline}`}
+        title={`${SITE.name}: ${SITE.tagline}`}
         description={SITE.description}
         path="/"
-        jsonLd={[organizationSchema(), mobileAppSchema()]}
+        jsonLd={[organizationSchema(), mobileAppSchema(), faqSchema(faq)]}
       />
       <Hero />
-      <FeatureGrid />
-      <HowItWorks />
-      <CtaStrip />
+      <Sessions />
+      <HookBook />
+      <Spots />
+      <Together />
+      <Faq />
+      <GetTheApp />
+      <FishLeap />
     </>
   );
 }

@@ -2,9 +2,9 @@ import type { LegalDoc } from './types';
 
 export const terms: LegalDoc = {
   title: 'Terms of Service',
-  lastUpdated: 'April 26, 2026',
+  lastUpdated: 'December 17, 2026',
   intro:
-    'Welcome to CastCreel. By creating an account or using our app, you agree to these Terms of Service. Please read them carefully.',
+    'Welcome to CastCreel. CastCreel is operated by TroutVale LLC, a Maryland limited liability company ("TroutVale," "we," "our," or "us"). These Terms of Service are an agreement between you and TroutVale. By creating an account or using our app, you agree to them. Please read them carefully.',
   sections: [
     {
       id: 'acceptance',
@@ -89,7 +89,7 @@ Fishing predictions and forecasts are provided for informational purposes only a
     {
       id: 'governing-law',
       heading: 'Governing law',
-      body: 'These Terms are governed by the laws of the United States. Any disputes shall be resolved in the courts of the state where CastCreel is headquartered.',
+      body: 'These Terms are governed by the laws of the State of Maryland and applicable United States federal law, without regard to conflict-of-law principles. Any disputes shall be resolved in the state or federal courts located in Maryland.',
     },
     {
       id: 'contact',

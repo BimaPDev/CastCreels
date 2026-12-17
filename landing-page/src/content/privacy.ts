@@ -2,9 +2,9 @@ import type { LegalDoc } from './types';
 
 export const privacy: LegalDoc = {
   title: 'Privacy Policy',
-  lastUpdated: 'April 26, 2026',
+  lastUpdated: 'December 17, 2026',
   intro:
-    'CastCreel ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, and protect your information when you use the CastCreel mobile application.',
+    'CastCreel is operated by TroutVale LLC, a Maryland limited liability company ("TroutVale," "we," "our," or "us"). We are committed to protecting your privacy. This Privacy Policy explains how we collect, use, and protect your information when you use the CastCreel mobile application.',
   sections: [
     {
       id: 'information-we-collect',
