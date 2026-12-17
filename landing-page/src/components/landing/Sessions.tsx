@@ -19,7 +19,7 @@ function Slot({ slug }: { slug: string }) {
 
 export default function Sessions() {
   return (
-    <section id="how-it-works" className="mx-auto grid w-full max-w-6xl scroll-mt-24 items-center gap-14 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-12 lg:gap-8">
+    <section id="how-it-works" data-leap="drop" className="mx-auto grid w-full max-w-6xl scroll-mt-24 items-center gap-14 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-12 lg:gap-8">
       <div className="min-w-0 lg:col-span-5">
         <h2 className="heading-2 text-ink dark:text-cream">Start a session. Then just fish.</h2>
         <p className="title-1 mt-5 max-w-md text-ink-mid dark:text-cream-mid">

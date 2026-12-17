@@ -4,9 +4,10 @@ import { Sprite } from "./Species";
 /**
  * The hero's red drum leaps off the catch card and dives into the HookBook water.
  *
- * Its flight is tied to scroll: from the top of the page until the water's landing
- * point reaches the middle of the screen, the fish arcs from the card to the water,
- * shrinking to school size and turning nose-down. It splashes through the surface
+ * Its flight is tied to scroll, in three parts: it leaps off the card and out through the
+ * top of the screen, stays hidden while the section in between (SnapShare) scrolls by, and
+ * once the Sessions section ([data-leap="drop"]) is on screen it falls back in from above,
+ * growing to school size, nose-down. It splashes through the surface
  * (8-bit splash) and hands off to the lane's own red drum, which swims on from the
  * exact spot it landed. Scrolling back up reverses the jump onto the card.
  *
@@ -30,12 +31,18 @@ export default function FishLeap() {
     if (!fish || !splash || !from || !lane || !swimmer || !root) return;
 
     const at = Number(swimmer.dataset.at ?? 18) / 100;
-    const m = { sx: 0, sy: 0, w0: 1, ex: 0, ey: 0, surface: 0, s1: 1, landX: 0, laneW: 1, jump: 160 };
+    const drop = document.querySelector<HTMLElement>('[data-leap="drop"]');
+    // Scroll positions (px): the leap carries the fish off the top of the screen by sA; it stays
+    // hidden up there (screen height hy) until the drop section scrolls in at sB, then falls
+    // back in from above and lands in the water at s1.
+    const m = { sx: 0, sy: 0, w0: 1, ex: 0, ey: 0, surface: 0, laneW: 1, landX: 0, jump: 160, rt: 0, hx: 0, hy: 0, sA: 1, sB: 1, s1: 1 };
 
     const measure = () => {
       const rr = root.getBoundingClientRect();
       const fr = from.getBoundingClientRect();
       const lr = lane.getBoundingClientRect();
+      const vh = window.innerHeight;
+      m.rt = rr.top + window.scrollY; // root's top in page coordinates
       m.w0 = fr.width;
       m.sx = fr.left + fr.width / 2 - rr.left;
       m.sy = fr.top + fr.height / 2 - rr.top;
@@ -45,8 +52,14 @@ export default function FishLeap() {
       m.ex = lr.left - rr.left + m.landX;
       m.ey = lr.top - rr.top + lr.height * 0.22 + LANE_W / 4; // the swimmer's row, centred
       m.surface = lr.top - rr.top + 14;
-      m.s1 = Math.max(240, m.ey - window.innerHeight * 0.5);
-      m.jump = Math.min(280, window.innerHeight * 0.3);
+      m.jump = Math.min(280, vh * 0.3);
+      m.hx = m.sx + (m.ex - m.sx) * 0.35;
+      m.hy = -(m.w0 * 0.6 + 60); // just above the top of the screen, out of sight
+      m.s1 = Math.max(240, m.ey + m.rt - vh * 0.65); // lands while the water is still low on screen
+      // The drop starts once the drop section's top is a quarter of the way up the screen.
+      const dropTop = drop ? drop.getBoundingClientRect().top + window.scrollY : 0;
+      m.sB = Math.min(Math.max(0, dropTop - vh * 0.75), m.s1 - 200);
+      m.sA = Math.max(1, Math.min(vh * 0.45, m.sB * 0.8));
       fish.style.width = `${m.w0}px`;
     };
 
@@ -78,19 +91,22 @@ export default function FishLeap() {
       );
     };
 
-    let p = 0;
+    let p = 0; // eased scroll position, px
     let landed = false;
     let below = false; // fish centre under the surface
     let frame = 0;
 
-    const target = () => Math.min(1, Math.max(0, window.scrollY / m.s1));
+    const target = () => Math.min(m.s1, Math.max(0, window.scrollY));
+    const smooth = (t: number) => t * t * (3 - 2 * t);
+    const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 
     const render = () => {
-      const e = p;
+      const e = p / m.s1;
+      const hidden = p >= m.sA && p < m.sB; // off screen between the leap and the drop
       if (e <= 0.001) {
         show(fish, false);
         show(from, true);
-      } else if (e >= 0.995) {
+      } else if (e >= 0.995 || hidden) {
         show(fish, false);
         show(from, false);
       } else {
@@ -107,20 +123,39 @@ export default function FishLeap() {
       }
 
       if (e > 0.001 && e < 0.995) {
-        const ease = e * e * (3 - 2 * e);
-        const x = m.sx + (m.ex - m.sx) * e;
-        // The jump peaks early (a quarter of the way) so the fish clears the card while the page is
-        // still scrolling it away; after that the water rises to meet it.
-        const hop = Math.sin(Math.PI * Math.min(e / 0.55, 1));
-        const y = m.sy + (m.ey - m.sy) * e - m.jump * hop;
-        const scale = 1 + (LANE_W / m.w0 - 1) * ease;
-        // Nose up off the card, level at the top, nose down into the water.
-        const turn = Math.min(1, Math.max(0, (e - 0.12) / 0.78));
-        const rot = -30 + 85 * turn * turn * (3 - 2 * turn);
+        const big = LANE_W / m.w0;
+        const mid = 1 + (big - 1) * 0.4; // size while gliding
+        // Where the fish waits out of sight: fixed just above the screen, moving down the page with the scroll.
+        const glideY = (s: number) => s + m.hy - m.rt;
+        let x: number, y: number, rot: number, scale: number, falling = 0;
+        if (p < m.sA) {
+          // Leap: off the card nose up and out through the top of the screen.
+          const t = p / m.sA;
+          const k = smooth(t);
+          x = m.sx + (m.hx - m.sx) * k;
+          y = m.sy + (glideY(m.sA) - m.sy) * k;
+          rot = -30 - 15 * k;
+          scale = 1 + (mid - 1) * k;
+        } else if (p < m.sB) {
+          // Out of sight above the screen while the section before the drop scrolls by.
+          x = m.hx;
+          y = glideY(p);
+          rot = 0;
+          scale = mid;
+        } else {
+          // Drop: once the drop section is on screen, fall back in from above, nose-down, into the water.
+          const t = clamp01((p - m.sB) / (m.s1 - m.sB));
+          falling = t;
+          const k = smooth(t);
+          x = m.hx + (m.ex - m.hx) * k;
+          y = glideY(m.sB) + (m.ey - glideY(m.sB)) * t * (0.35 + 0.65 * t); // gravity, but it clears the top edge sooner
+          rot = 30 + 25 * k;
+          scale = mid + (big - mid) * k;
+        }
         fish.style.transform = `translate3d(${x - m.w0 / 2}px, ${y - m.w0 / 4}px, 0) rotate(${rot}deg) scale(${scale})`;
         // Splash once each time it breaks the surface on the way down.
         const isBelow = y > m.surface;
-        if (isBelow && !below && e > 0.5) playSplash(x);
+        if (isBelow && !below && falling > 0.5) playSplash(x);
         below = isBelow;
       }
     };
@@ -128,7 +163,7 @@ export default function FishLeap() {
     const tick = () => {
       const goal = target();
       p += (goal - p) * 0.18;
-      if (Math.abs(goal - p) < 0.0008) p = goal;
+      if (Math.abs(goal - p) < 0.5) p = goal;
       render();
       frame = Math.abs(goal - p) > 0 ? requestAnimationFrame(tick) : 0;
     };
@@ -143,9 +178,9 @@ export default function FishLeap() {
     measure();
     // Start where the page already is: no flight on a reload halfway down.
     p = target();
-    if (p < 0.995) show(swimmer, false);
+    if (p / m.s1 < 0.995) show(swimmer, false);
     render();
-    if (p >= 0.995) handOff();
+    if (p / m.s1 >= 0.995) handOff();
 
     window.addEventListener("scroll", kick, { passive: true });
     window.addEventListener("resize", onResize);
