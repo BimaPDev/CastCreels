@@ -78,12 +78,6 @@ export default function Support() {
               <Button as="a" href={`mailto:${SITE.email}`} size="md">
                 Email {SITE.email}
               </Button>
-              <a
-                href={`mailto:${SITE.email}`}
-                className="inline-flex h-11 items-center rounded-lg border border-ink/15 px-4 text-sm font-semibold text-ink transition-colors duration-300 hover:bg-ink/5 dark:border-cream/20 dark:text-cream dark:hover:bg-cream/10"
-              >
-                {SITE.email}
-              </a>
             </div>
           </div>
         </div>
