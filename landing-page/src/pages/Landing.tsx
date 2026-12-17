@@ -22,9 +22,9 @@ export default function Landing() {
         jsonLd={[organizationSchema(), mobileAppSchema(), faqSchema(faq)]}
       />
       <Hero />
+      <SnapShare />
       <Sessions />
       <HookBook />
-      <SnapShare />
       <Spots />
       <Together />
       <Faq />
