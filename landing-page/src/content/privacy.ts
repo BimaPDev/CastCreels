@@ -2,7 +2,7 @@ import type { LegalDoc } from './types';
 
 export const privacy: LegalDoc = {
   title: 'Privacy Policy',
-  lastUpdated: 'December 17, 2026',
+  lastUpdated: 'December 28, 2026',
   intro:
     'CastCreel is operated by TroutVale LLC, a Maryland limited liability company ("TroutVale," "we," "our," or "us"). We are committed to protecting your privacy. This Privacy Policy explains how we collect, use, and protect your information when you use the CastCreel mobile application.',
   sections: [
@@ -19,7 +19,7 @@ We collect your GPS location when you log catches, browse the map, and during ac
 
 ### Photos
 
-When you log a catch, you may upload a photo. Photos are stored on our servers and may be analyzed by AI services for species identification. Photos are not retained by AI providers after analysis.
+When you log a catch, you may upload a photo. Photos are stored on our servers and may be analyzed by AI services with your permission, as described under AI photo analysis below.
 
 ### Fishing Activity
 
@@ -31,13 +31,14 @@ Posts, comments, and other content you share on the CastCreel feed are stored on
 
 ### Device Information
 
-We collect basic device information including device type and operating system version for app functionality and crash reporting.`,
+We collect basic device information including device type and operating system version for app functionality.`,
     },
     {
       id: 'how-we-use-it',
       heading: 'How we use your information',
       body: `- To provide and improve the CastCreel app
-- To identify fish species from your catch photos using AI
+- To identify fish species from your catch photos using AI, with your permission
+- To check that photos shared with others are safe to show
 - To generate fishing forecasts and predictions
 - To power social features including friends, groups, and the community feed
 - To send push notifications about fishing conditions and activity (you can opt out in settings)
@@ -46,8 +47,8 @@ We collect basic device information including device type and operating system v
     },
     {
       id: 'ai-identification',
-      heading: 'AI species identification',
-      body: 'CastCreel uses artificial intelligence to identify fish species from photos you submit. This service is powered by Google Gemini and Anthropic Claude. Photos are sent to these services solely for identification purposes and are not stored or used for training by these providers. We disclose this in accordance with App Store guidelines.',
+      heading: 'AI photo analysis',
+      body: 'With your permission, CastCreel sends photos to Google (Gemini) or Anthropic (Claude). They are used to identify the fish in photos you choose to identify, and to check that photos you share with others are safe to show. The app asks before the first photo is sent. You can change your choice in Settings. If you decline, you can still log catches, and our team checks the photos you share.',
     },
     {
       id: 'location-privacy',
@@ -59,9 +60,16 @@ We collect basic device information including device type and operating system v
       heading: 'Data sharing',
       body: `We do not sell your personal data. We do not share your data with advertisers. We share data only with:
 
-- AI providers (Google, Anthropic) solely for species identification as described above
-- Service providers who help us operate the app (hosting, push notifications)
-- Law enforcement if required by law`,
+- AI providers (Google, Anthropic), to identify fish and check shared photos, as described above
+- Map, weather and tide services (CARTO, OpenStreetMap, Open-Meteo, RainViewer, USGS, NOAA, GEBCO, Amazon Web Services), which receive the map area or location you look at and your IP address, to draw maps and forecasts
+- Resend, which delivers our emails, and Expo and Apple, which deliver notifications
+- Apple and Google, if you choose to sign in with them
+- PostHog, our analytics provider, which receives your user ID, email address, username and how you use the app, so we can improve it
+- State wildlife agencies, which receive anonymous statistics such as how many fish of each species were caught in an area. They never receive your name, photos or exact spots, and we leave out groups too small to stay anonymous. You can turn this off in Settings under Fisheries research
+- The company that hosts our servers
+- Law enforcement if required by law
+
+We require every company that handles personal data for us to protect it at least as well as this policy does.`,
     },
     {
       id: 'data-retention',

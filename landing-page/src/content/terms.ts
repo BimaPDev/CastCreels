@@ -2,7 +2,7 @@ import type { LegalDoc } from './types';
 
 export const terms: LegalDoc = {
   title: 'Terms of Service',
-  lastUpdated: 'December 17, 2026',
+  lastUpdated: 'December 28, 2026',
   intro:
     'Welcome to CastCreel. CastCreel is operated by TroutVale LLC, a Maryland limited liability company ("TroutVale," "we," "our," or "us"). These Terms of Service are an agreement between you and TroutVale. By creating an account or using our app, you agree to them. Please read them carefully.',
   sections: [
@@ -25,7 +25,7 @@ export const terms: LegalDoc = {
 - Track your fishing sessions
 - View fishing spots and conditions
 - Connect with other anglers
-- Receive AI-powered fishing predictions and species identification
+- Get fishing forecasts and AI species suggestions
 
 We provide these services as-is and make no guarantees about the accuracy of fishing predictions, species identification, or conditions data.`,
     },
@@ -59,7 +59,7 @@ Fishing predictions and forecasts are provided for informational purposes only a
     {
       id: 'community-standards',
       heading: 'Community standards',
-      body: 'CastCreel is a community for anglers. You agree to treat other users with respect. We may suspend or terminate accounts that repeatedly violate community standards or these Terms.',
+      body: 'CastCreel is a community for anglers. CastCreel has zero tolerance for objectionable content and abusive users. This includes harassment, threats, hate speech, sexually explicit or violent content, and anything illegal. You can report any post, comment, catch or user in the app, and you can block any user. We review reports within 24 hours. We remove content that breaks these rules and suspend or terminate the accounts responsible.',
     },
     {
       id: 'privacy',
