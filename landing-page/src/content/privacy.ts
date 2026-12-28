@@ -48,7 +48,7 @@ We collect basic device information including device type and operating system v
     {
       id: 'ai-identification',
       heading: 'AI photo analysis',
-      body: 'With your permission, CastCreel sends photos to Google (Gemini) or Anthropic (Claude). They are used to identify the fish in photos you choose to identify, and to check that photos you share with others are safe to show. The app asks before the first photo is sent. You can change your choice in Settings. If you decline, you can still log catches, and our team checks the photos you share.',
+      body: 'With your permission, CastCreel sends photos to outside AI services. They are used to identify the fish in photos you choose to identify, and to check that photos you share with others are safe to show. The app asks before the first photo is sent. You can change your choice in Settings. If you decline, you can still log catches, and our team checks the photos you share.',
     },
     {
       id: 'location-privacy',
@@ -60,7 +60,7 @@ We collect basic device information including device type and operating system v
       heading: 'Data sharing',
       body: `We do not sell your personal data. We do not share your data with advertisers. We share data only with:
 
-- AI providers (Google, Anthropic), to identify fish and check shared photos, as described above
+- Outside AI service providers, to identify fish and check shared photos, as described above
 - Map, weather and tide services (CARTO, OpenStreetMap, Open-Meteo, RainViewer, USGS, NOAA, GEBCO, Amazon Web Services), which receive the map area or location you look at and your IP address, to draw maps and forecasts
 - Resend, which delivers our emails, and Expo and Apple, which deliver notifications
 - Apple and Google, if you choose to sign in with them
