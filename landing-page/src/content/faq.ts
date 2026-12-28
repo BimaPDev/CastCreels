@@ -5,7 +5,7 @@
 export const faq: { q: string; a: string }[] = [
   {
     q: "How does CastCreel identify the fish?",
-    a: "You take a photo or pick one from your camera roll, and AI names the species. Photos go to outside AI services only for identification, and those services don't keep them after the analysis.",
+    a: "You take a photo or pick one from your camera roll, and AI names the species. The app asks before the first photo is sent to an outside AI service. Photos you share with others may also be checked by AI, so they are safe to show.",
   },
   {
     q: "What conditions are saved with a catch?",
