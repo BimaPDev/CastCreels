@@ -2,7 +2,7 @@ import type { LegalDoc } from './types';
 
 export const privacy: LegalDoc = {
   title: 'Privacy Policy',
-  lastUpdated: 'December 17, 2026',
+  lastUpdated: 'December 28, 2026',
   intro:
     'CastCreel is operated by TroutVale LLC, a Maryland limited liability company ("TroutVale," "we," "our," or "us"). We are committed to protecting your privacy. This Privacy Policy explains how we collect, use, and protect your information when you use the CastCreel mobile application.',
   sections: [
@@ -47,7 +47,7 @@ We collect basic device information including device type and operating system v
     {
       id: 'ai-identification',
       heading: 'AI species identification',
-      body: 'CastCreel uses artificial intelligence to identify fish species from photos you submit. This service is powered by Google Gemini and Anthropic Claude. Photos are sent to these services solely for identification purposes and are not stored or used for training by these providers. We disclose this in accordance with App Store guidelines.',
+      body: 'CastCreel uses artificial intelligence to identify fish species from photos you submit. To do this, photos are sent to outside AI services. They are sent solely for identification purposes and are not stored or used for training by these services.',
     },
     {
       id: 'location-privacy',
@@ -59,7 +59,7 @@ We collect basic device information including device type and operating system v
       heading: 'Data sharing',
       body: `We do not sell your personal data. We do not share your data with advertisers. We share data only with:
 
-- AI providers (Google, Anthropic) solely for species identification as described above
+- Outside AI service providers, solely for species identification as described above
 - Service providers who help us operate the app (hosting, push notifications)
 - Law enforcement if required by law`,
     },

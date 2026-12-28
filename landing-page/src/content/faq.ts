@@ -5,7 +5,7 @@
 export const faq: { q: string; a: string }[] = [
   {
     q: "How does CastCreel identify the fish?",
-    a: "You take a photo or pick one from your camera roll, and AI names the species. Photos go to Google Gemini and Anthropic Claude only for identification, and those providers don't keep them after the analysis.",
+    a: "You take a photo or pick one from your camera roll, and AI names the species. Photos go to outside AI services only for identification, and those services don't keep them after the analysis.",
   },
   {
     q: "What conditions are saved with a catch?",
